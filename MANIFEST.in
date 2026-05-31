@@ -1,0 +1,14 @@
+include README.md
+include LICENSE
+include VERSION
+include CHANGELOG.md
+include AUTHORS.md
+include CITATION.cff
+include .env.example
+
+recursive-include citymind *.py
+recursive-include configs *.yaml
+recursive-include tests *.py
+
+global-exclude __pycache__
+global-exclude *.py[cod]

@@ -1,0 +1,34 @@
+# CITYMIND Default Configuration
+
+subsystems:
+  transport:
+    capacity: 10000
+    ai_correction_max: 0.05
+  
+  population:
+    optimal_density: 5000
+    max_density: 20000
+    area_km2: 100
+  
+  energy:
+    supply_grid: 1000
+  
+  mobility:
+    sustainable_target: 0.6
+  
+  infrastructure:
+    critical_limit: 0.8
+
+ai_enhancement:
+  enabled: true
+  learning_rate: 0.01
+  forecast_horizon_hours: 48
+  anomaly_threshold: 2.0
+
+governance:
+  optimized_threshold: 0.85
+  stressed_threshold: 0.70
+  mitigation_threshold: 0.55
+
+logging:
+  level: INFO

@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use CITYMIND in your research, please cite it using these metadata."
+title: "CITYMIND: Urban Human Systems Intelligence Framework — Independent Subsystem Modeling with AI-Enhanced Aggregation"
+version: 1.0.0
+doi: 10.5281/zenodo.20444647
+date-released: 2026-05-29
+authors:
+  - family-names: Baladi
+    given-names: Samir
+    email: gitdeeper@gmail.com
+    orcid: https://orcid.org/0009-0003-8903-0029
+repository-code: https://github.com/gitdeeper13/CITYMIND
+url: https://citymind.netlify.app
+abstract: "CITYMIND is an Urban Human Systems Intelligence framework for modeling five independent urban subsystems — Transport Flow, Population Density, Energy Consumption, Mobility Behavior, and Infrastructure Load — with AI serving strictly as an enhancement and optimization layer."
+license: MIT
+keywords:
+  - urban-systems
+  - human-intelligence
+  - transport-flow
+  - population-density
+  - energy-consumption
+  - mobility-behavior
+  - infrastructure-load
+  - urban-health-index
+type: software

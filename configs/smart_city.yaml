@@ -1,0 +1,30 @@
+# Smart City Configuration
+
+city:
+  name: "Smart City Testbed"
+  population: 500000
+  area_km2: 200
+
+subsystems:
+  transport:
+    capacity: 8000
+    alpha: 0.12
+    beta: 3.5
+  
+  population:
+    optimal_density: 2500
+    max_density: 10000
+  
+  energy:
+    supply_grid: 1200
+  
+  mobility:
+    sustainable_target: 0.70
+  
+  infrastructure:
+    critical_limit: 0.70
+
+ai_enhancement:
+  enabled: true
+  learning_rate: 0.01
+  forecast_horizon_hours: 48

@@ -1,0 +1,44 @@
+stages:
+  - test
+  - build
+  - deploy
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+cache:
+  paths:
+    - .cache/pip
+    - venv/
+
+before_script:
+  - python --version
+  - pip install --upgrade pip
+  - pip install -r requirements.txt
+  - pip install -r requirements-dev.txt
+
+test:
+  stage: test
+  script:
+    - pytest tests/ -v --cov=citymind --cov-report=term
+    - flake8 citymind/ tests/ --max-line-length=100
+
+build:
+  stage: build
+  script:
+    - python -m build
+    - twine check dist/*
+  artifacts:
+    paths:
+      - dist/
+
+pages:
+  stage: deploy
+  script:
+    - mkdir -p public
+    - cp -r Netlify/* public/
+  artifacts:
+    paths:
+      - public
+  only:
+    - main
