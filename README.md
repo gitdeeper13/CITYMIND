@@ -513,7 +513,8 @@ Subsystem-level governance bounds:
 | 🔬 **Zenodo** | [doi.org/10.5281/zenodo.20444647](https://doi.org/10.5281/zenodo.20444647) | Citable DOI, paper & data |
 | 📋 **OSF Project** | [osf.io/citymind](https://osf.io/r7ebg) | Research project registry |
 | 📝 **OSF Preregistration** | [doi.org/10.17605/OSF.IO/AN2HV](https://doi.org/10.17605/OSF.IO/AN2HV) | Pre-registered study protocol |
-| 🌐 **Website** | [citymind-v1.netlify.app](https://citymind-v1.netlify.app) | Live documentation & dashboard |
+| 🌐 **Website (primary)** | [gitdeeper13.github.io/CITYMIND](https://gitdeeper13.github.io/CITYMIND/) | GitHub Pages (primary) |
+| 🌐 **Website (backup)** | [citymind-v1.netlify.app](https://citymind-v1.netlify.app/) | Netlify (backup) |
 | 🧑‍🔬 **ORCID** | [orcid.org/0009-0003-8903-0029](https://orcid.org/0009-0003-8903-0029) | Researcher identity |
 | 🗄️ **Internet Archive** | [archive.org/details/osf-registrations-citymind](https://archive.org/details/osf-registrations-citymind) | Permanent archival copy |
 
@@ -521,10 +522,14 @@ Subsystem-level governance bounds:
 
 | Page | URL |
 |---|---|
-| Homepage | [citymind-v1.netlify.app](https://citymind-v1.netlify.app) |
-| Dashboard | [citymind-v1.netlify.app/dashboard](https://citymind-v1.netlify.app/dashboard) |
-| Results | [citymind-v1.netlify.app/results](https://citymind-v1.netlify.app/results) |
-| Documentation | [citymind-v1.netlify.app/documentation](https://citymind-v1.netlify.app/documentation) |
+| Homepage (primary) | [gitdeeper13.github.io/CITYMIND](https://gitdeeper13.github.io/CITYMIND/) |
+| Homepage (backup) | [citymind-v1.netlify.app](https://citymind-v1.netlify.app/) |
+| Dashboard (primary) | [gitdeeper13.github.io/CITYMIND/dashboard](https://gitdeeper13.github.io/CITYMIND/dashboard) |
+| Dashboard (backup) | [citymind-v1.netlify.app/dashboard](https://citymind-v1.netlify.app/dashboard) |
+| Results (primary) | [gitdeeper13.github.io/CITYMIND/results](https://gitdeeper13.github.io/CITYMIND/results) |
+| Results (backup) | [citymind-v1.netlify.app/results](https://citymind-v1.netlify.app/results) |
+| Documentation (primary) | [gitdeeper13.github.io/CITYMIND/documentation](https://gitdeeper13.github.io/CITYMIND/documentation) |
+| Documentation (backup) | [citymind-v1.netlify.app/documentation](https://citymind-v1.netlify.app/documentation) |
 
 ---
 
