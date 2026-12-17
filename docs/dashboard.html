@@ -1,0 +1,808 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CITYMIND — Urban Human Systems Intelligence Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&family=Inconsolata:wght@400;500&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#070C14;
+  --dark:#0C1220;
+  --dark2:#101A2C;
+  --steel:#142236;
+  --city:#1B4F72;
+  --city2:#154360;
+  --blue:#2471A3;
+  --blue2:#3498DB;
+  --teal:#0B6E6E;
+  --teal2:#17A589;
+  --amber:#C47C1A;
+  --red:#C0392B;
+  --gold:#D4AC0D;
+  --mid:#566573;
+  --muted:#7F8C8D;
+  --white:#EAF2FF;
+  --border:rgba(36,113,163,0.25);
+  --border2:rgba(36,113,163,0.12);
+  --bg:#070C14;
+  --panel:#0F1D2E;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:#C8D8E8;font-family:'Inconsolata',monospace;font-size:13px;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(36,113,163,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(36,113,163,0.04) 1px,transparent 1px),linear-gradient(45deg,rgba(36,113,163,0.02) 1px,transparent 1px);background-size:48px 48px,48px 48px,24px 24px;pointer-events:none;z-index:0;}
+
+/* HEADER */
+header{position:sticky;top:0;z-index:100;background:rgba(7,12,20,0.94);backdrop-filter:blur(18px);border-bottom:1px solid var(--border);padding:0 32px;height:58px;display:flex;align-items:center;justify-content:space-between;}
+.logo{display:flex;align-items:center;gap:18px;}
+.logo-text{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:20px;letter-spacing:0.16em;color:#fff;text-transform:uppercase;}
+.logo-text span{color:var(--blue2);}
+.logo-sep{width:1px;height:22px;background:var(--border);}
+.logo-sub{font-size:10px;color:var(--muted);letter-spacing:0.08em;line-height:1.5;}
+.header-right{display:flex;align-items:center;gap:28px;}
+.live-pill{display:flex;align-items:center;gap:7px;background:rgba(52,152,219,0.08);border:1px solid rgba(52,152,219,0.3);border-radius:2px;padding:5px 12px;font-size:10px;letter-spacing:0.1em;color:var(--blue2);text-transform:uppercase;}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--blue2);box-shadow:0 0 8px var(--blue2);animation:blink 2.4s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.3;}}
+.ts{font-size:11px;color:var(--muted);}
+
+/* LAYOUT */
+main{position:relative;z-index:1;max-width:1440px;margin:0 auto;padding:24px 32px 52px;display:grid;gap:18px;}
+.slabel{font-family:'Rajdhani',sans-serif;font-size:9px;font-weight:600;letter-spacing:0.22em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;display:flex;align-items:center;gap:10px;}
+.slabel::after{content:'';flex:1;height:1px;background:var(--border2);}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:3px;padding:18px 22px;position:relative;overflow:hidden;animation:slideUp .45s ease both;}
+.panel::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--city),transparent);}
+@keyframes slideUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+
+/* ROW 1 */
+.row1{display:grid;grid-template-columns:300px 1fr 340px;gap:18px;}
+
+/* GAUGE */
+.gauge-panel{display:flex;flex-direction:column;align-items:center;gap:16px;}
+.gauge-wrap{position:relative;width:210px;height:210px;flex-shrink:0;}
+.gauge-wrap svg{width:100%;height:100%;transform:rotate(-90deg);}
+.g-track{fill:none;stroke:rgba(36,113,163,0.12);stroke-width:12;}
+.g-ring{fill:none;stroke:rgba(36,113,163,0.06);stroke-width:20;stroke-linecap:round;}
+.g-arc{fill:none;stroke-width:12;stroke-linecap:round;stroke-dasharray:534;stroke-dashoffset:534;transition:stroke-dashoffset 2.2s cubic-bezier(.4,0,.2,1),stroke .4s;}
+.gauge-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;}
+.uhi-num{font-family:'Rajdhani',sans-serif;font-size:52px;font-weight:700;line-height:1;letter-spacing:-0.02em;color:#fff;}
+.uhi-tag{font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted);margin-top:3px;}
+.uhi-chg{font-size:11px;color:var(--blue2);margin-top:2px;}
+.sig-badge{width:100%;display:flex;align-items:center;justify-content:center;gap:9px;padding:9px 18px;border-radius:2px;border:1px solid;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:13px;letter-spacing:0.1em;text-transform:uppercase;}
+.sig-badge.steady{background:rgba(36,113,163,0.1);border-color:rgba(52,152,219,0.4);color:var(--blue2);}
+.sig-badge.warn{background:rgba(196,124,26,0.1);border-color:rgba(196,124,26,0.4);color:var(--amber);}
+.sig-badge.crit{background:rgba(192,57,43,0.1);border-color:rgba(192,57,43,0.4);color:var(--red);}
+.sig-pip{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.steady .sig-pip{background:var(--blue2);box-shadow:0 0 10px var(--blue2);}
+.warn .sig-pip{background:var(--amber);}
+.crit .sig-pip{background:var(--red);}
+.gauge-formula{font-size:9px;color:var(--muted);text-align:center;letter-spacing:0.05em;line-height:1.8;}
+
+/* SIGNAL CARDS */
+.signals-mid{display:grid;grid-template-rows:1fr 1fr;gap:18px;}
+.sig-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.scard{background:rgba(15,29,46,0.9);border:1px solid var(--border2);border-radius:3px;padding:13px 15px;position:relative;overflow:hidden;transition:border-color .25s,transform .2s;cursor:default;}
+.scard:hover{border-color:var(--border);transform:translateY(-2px);}
+.scard::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;}
+.scard.ok::after{background:var(--blue2);opacity:.5;}
+.scard.warn::after{background:var(--amber);opacity:.5;}
+.sc-label{font-size:9px;letter-spacing:0.13em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+.sc-val{font-family:'Rajdhani',sans-serif;font-size:30px;font-weight:700;line-height:1;color:#fff;}
+.sc-unit{font-size:11px;color:var(--mid);}
+.sc-status{display:flex;align-items:center;gap:5px;font-size:10px;margin-top:6px;}
+.sc-status.ok{color:var(--blue2);}
+.sc-status.warn{color:var(--amber);}
+.sc-pip{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+.ok .sc-pip{background:var(--blue2);}
+.warn .sc-pip{background:var(--amber);}
+
+/* CITY MAP VISUALIZER */
+.city-panel{display:flex;flex-direction:column;gap:14px;}
+.city-svg{width:100%;}
+.road{stroke:rgba(52,152,219,0.4);stroke-width:2;fill:none;}
+.road-main{stroke:rgba(52,152,219,0.7);stroke-width:3;fill:none;}
+.block{fill:rgba(27,79,114,0.2);stroke:rgba(36,113,163,0.3);stroke-width:1;}
+.block-hot{fill:rgba(196,124,26,0.25);stroke:rgba(196,124,26,0.5);stroke-width:1;}
+.sensor-node{fill:var(--teal2);opacity:0.8;}
+.density-ring{fill:none;stroke:rgba(52,152,219,0.25);stroke-width:1;stroke-dasharray:3 2;}
+.city-label{font-family:'Inconsolata',monospace;font-size:7px;fill:rgba(200,216,232,0.5);}
+.flow-arrow{stroke:rgba(52,152,219,0.6);stroke-width:1.5;fill:none;marker-end:url(#arrowhead);}
+.force-bar-track{height:3px;background:rgba(255,255,255,0.06);border-radius:2px;overflow:hidden;margin-bottom:8px;}
+.force-bar-fill{height:100%;border-radius:2px;transition:width 1.8s cubic-bezier(.4,0,.2,1);width:0;}
+
+/* MODULES */
+.modules-row{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;}
+.mcard{background:rgba(15,29,46,0.9);border:1px solid var(--border2);border-radius:3px;padding:16px 18px;position:relative;overflow:hidden;}
+.mcard::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.mcard.tfs::before{background:var(--blue2);}
+.mcard.pds::before{background:var(--teal2);}
+.mcard.ecs::before{background:var(--gold);}
+.mcard.mbs::before{background:var(--amber);}
+.mcard.ils::before{background:#E74C3C;}
+.mc-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
+.mc-acronym{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:16px;letter-spacing:.06em;color:#fff;}
+.mc-full{font-size:9px;color:var(--muted);letter-spacing:.05em;line-height:1.5;margin-top:2px;}
+.mc-score{font-family:'Rajdhani',sans-serif;font-size:34px;font-weight:700;line-height:1;}
+.tfs .mc-score{color:var(--blue2);}
+.pds .mc-score{color:var(--teal2);}
+.ecs .mc-score{color:var(--gold);}
+.mbs .mc-score{color:var(--amber);}
+.ils .mc-score{color:#E74C3C;}
+.mc-bar-track{height:3px;background:rgba(255,255,255,0.06);border-radius:2px;overflow:hidden;margin-bottom:10px;}
+.mc-bar-fill{height:100%;border-radius:2px;width:0;transition:width 2s cubic-bezier(.4,0,.2,1);}
+.tfs .mc-bar-fill{background:var(--blue2);}
+.pds .mc-bar-fill{background:var(--teal2);}
+.ecs .mc-bar-fill{background:var(--gold);}
+.mbs .mc-bar-fill{background:var(--amber);}
+.ils .mc-bar-fill{background:#E74C3C;}
+.mc-metrics{display:flex;gap:12px;flex-wrap:wrap;}
+.mc-m-l{font-size:9px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;}
+.mc-m-v{font-size:12px;color:#C8D8E8;font-weight:500;}
+
+/* WEIGHT BARS */
+.weight-section{display:flex;flex-direction:column;gap:6px;}
+.w-row{display:flex;align-items:center;gap:10px;}
+.w-label{font-size:9px;color:var(--muted);width:28px;flex-shrink:0;letter-spacing:.06em;}
+.w-bar-track{flex:1;height:6px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden;}
+.w-bar-fill{height:100%;border-radius:3px;transition:width 2s cubic-bezier(.4,0,.2,1);width:0;}
+.w-val{font-family:'Rajdhani',sans-serif;font-size:11px;color:#C8D8E8;width:36px;text-align:right;flex-shrink:0;}
+
+/* CHARTS ROW */
+.row2{display:grid;grid-template-columns:2.2fr 1fr;gap:18px;}
+.chart-h{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;color:#C8D8E8;letter-spacing:.06em;margin-bottom:3px;}
+.chart-s{font-size:10px;color:var(--muted);margin-bottom:16px;letter-spacing:.05em;}
+
+/* BOTTOM ROW */
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;}
+.eq{background:rgba(7,12,20,.85);border:1px solid var(--border2);border-radius:2px;padding:11px 13px;margin-bottom:9px;font-family:'Inconsolata',monospace;}
+.eq-n{font-size:9px;color:var(--blue2);letter-spacing:.1em;margin-bottom:3px;}
+.eq-t{font-size:11px;color:#C8D8E8;line-height:1.65;}
+.ttable{width:100%;border-collapse:collapse;font-size:11px;}
+.ttable th{text-align:left;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:5px 8px;border-bottom:1px solid var(--border2);font-weight:400;}
+.ttable td{padding:8px 8px;border-bottom:1px solid rgba(36,113,163,0.07);color:#C8D8E8;vertical-align:middle;}
+.ttable tr:last-child td{border-bottom:none;}
+.ttable tr:hover td{background:rgba(36,113,163,0.05);}
+.tdot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:middle;}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--city);border-radius:3px;}
+.tooltip{position:fixed;display:none;background:rgba(7,12,20,.97);border:1px solid var(--border);border-radius:3px;padding:8px 12px;font-size:11px;color:#C8D8E8;pointer-events:none;z-index:500;white-space:nowrap;line-height:1.7;}
+
+/* FOOTER */
+footer{background:rgba(3,6,10,0.99);border-top:1px solid var(--border);padding:4rem 2rem 2rem;margin-top:2rem;}
+.footer-inner{max-width:1100px;margin:0 auto;}
+.footer-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:3rem;margin-bottom:3rem}
+.footer-brand .logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.5rem;background:linear-gradient(135deg,var(--city),var(--blue2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:inline-block;margin-bottom:0.8rem}
+.footer-brand p{font-size:0.83rem;color:var(--muted);line-height:1.7;max-width:280px;margin-bottom:0.6rem}
+.footer-meta{font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--muted);line-height:2}
+.footer-meta a{color:var(--blue2);text-decoration:none}
+.footer-meta a:hover{text-decoration:underline}
+.footer-col h4{font-family:'Syne',sans-serif;font-weight:600;font-size:0.82rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:1.2rem}
+.footer-col ul{list-style:none;display:flex;flex-direction:column;gap:0.65rem}
+.footer-col a{font-size:0.84rem;color:var(--white);text-decoration:none;display:flex;align-items:center;gap:0.5rem;transition:color 0.2s;opacity:0.8}
+.footer-col a:hover{color:var(--blue2);opacity:1}
+.footer-col a .fext{font-size:0.7rem;color:var(--muted)}
+.footer-bottom{border-top:1px solid var(--border2);padding-top:1.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+.footer-bottom p{font-size:0.78rem;color:var(--muted)}
+.footer-bottom a{color:var(--blue2);text-decoration:none}
+.flinks{display:flex;gap:18px;flex-wrap:wrap;}
+.flinks a{color:var(--muted);text-decoration:none;font-size:0.78rem;transition:color 0.2s;}
+.flinks a:hover{color:var(--blue2);}
+@media(max-width:1100px){.row1{grid-template-columns:1fr;}.sig-row{grid-template-columns:repeat(2,1fr);}.row2{grid-template-columns:1fr;}.modules-row{grid-template-columns:repeat(3,1fr);}.row3{grid-template-columns:1fr;}}
+@media(max-width:900px){.footer-top{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.footer-top{grid-template-columns:1fr}.modules-row{grid-template-columns:repeat(2,1fr);}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-text">CITY<span>·</span>MIND</div>
+    <div class="logo-sep"></div>
+    <div class="logo-sub">CITY-INTEL-01 &nbsp;·&nbsp; v1.0.0<br>Urban Human Systems Intelligence Dashboard</div>
+  </div>
+  <div class="header-right">
+    <div class="live-pill"><div class="live-dot"></div>LIVE ASSESSMENT</div>
+    <div class="ts" id="clock">—</div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ROW 1 -->
+  <div class="row1">
+
+    <!-- UHI Gauge -->
+    <div class="panel gauge-panel">
+      <div class="slabel">Urban Health Index</div>
+      <div class="gauge-wrap">
+        <svg viewBox="0 0 200 200">
+          <circle class="g-ring" cx="100" cy="100" r="96"/>
+          <circle class="g-track" cx="100" cy="100" r="85"/>
+          <circle class="g-arc" id="gArc" cx="100" cy="100" r="85"/>
+        </svg>
+        <div class="gauge-center">
+          <div class="uhi-num" id="uhiNum">—</div>
+          <div class="uhi-tag">UHI</div>
+          <div class="uhi-chg" id="uhiChg">—</div>
+        </div>
+      </div>
+      <div class="sig-badge steady" id="sigBadge">
+        <div class="sig-pip"></div>
+        <span id="sigText">LOADING…</span>
+      </div>
+      <div class="gauge-formula">
+        UHI = w_T·T + w_P·P + w_E·E<br>
+        + w_M·M + w_I·I &nbsp;·&nbsp; Σwᵢ = 1.0<br>
+        Accuracy ±4.2% · Forecast 24–48h
+      </div>
+    </div>
+
+    <!-- Signals 2×4 -->
+    <div class="signals-mid">
+      <div>
+        <div class="slabel">Subsystem Scores — Real-Time</div>
+        <div class="sig-row">
+          <div class="scard ok">
+            <div class="sc-label">T_score (TFS)</div>
+            <div><span class="sc-val" id="tVal">—</span></div>
+            <div class="sc-status ok"><div class="sc-pip"></div><span>V/C ≥ 0.70</span></div>
+          </div>
+          <div class="scard ok">
+            <div class="sc-label">P_score (PDS)</div>
+            <div><span class="sc-val" id="pVal">—</span></div>
+            <div class="sc-status ok"><div class="sc-pip"></div><span>≥ 0.65 bound</span></div>
+          </div>
+          <div class="scard ok">
+            <div class="sc-label">E_score (ECS)</div>
+            <div><span class="sc-val" id="eVal">—</span></div>
+            <div class="sc-status ok"><div class="sc-pip"></div><span>Supply margin</span></div>
+          </div>
+          <div class="scard ok">
+            <div class="sc-label">M_score (MBS)</div>
+            <div><span class="sc-val" id="mVal">—</span></div>
+            <div class="sc-status ok"><div class="sc-pip"></div><span>≥ 0.35 modal</span></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="slabel">AI Layer Outputs — Dynamic Weight Calibration</div>
+        <div class="sig-row">
+          <div class="scard ok">
+            <div class="sc-label">I_score (ILS)</div>
+            <div><span class="sc-val" id="iVal">—</span></div>
+            <div class="sc-status ok"><div class="sc-pip"></div><span>≥ 0.70 bound</span></div>
+          </div>
+          <div class="scard ok">
+            <div class="sc-label">Σwᵢ check</div>
+            <div><span class="sc-val" id="wSumVal">—</span></div>
+            <div class="sc-status ok"><div class="sc-pip"></div><span>= 1.000 exact</span></div>
+          </div>
+          <div class="scard warn">
+            <div class="sc-label">Anomaly D_M</div>
+            <div><span class="sc-val" id="dmVal">—</span></div>
+            <div class="sc-status warn"><div class="sc-pip"></div><span>&lt; 3σ threshold</span></div>
+          </div>
+          <div class="scard ok">
+            <div class="sc-label">GBM +48h UHI</div>
+            <div><span class="sc-val" id="fcVal">—</span></div>
+            <div class="sc-status ok"><div class="sc-pip"></div><span>AI forecast</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- City Map Visualizer -->
+    <div class="panel city-panel">
+      <div class="slabel">Urban Grid — Subsystem Sensor Map</div>
+      <svg class="city-svg" viewBox="0 0 320 160" height="160">
+        <defs>
+          <marker id="arrowhead" markerWidth="6" markerHeight="4" refX="3" refY="2" orient="auto">
+            <polygon points="0 0, 6 2, 0 4" fill="rgba(52,152,219,0.6)"/>
+          </marker>
+        </defs>
+        <!-- city blocks -->
+        <rect class="block" x="10"  y="10"  width="55" height="40"/>
+        <rect class="block" x="75"  y="10"  width="55" height="40"/>
+        <rect class="block-hot" x="140" y="10"  width="55" height="40"/>
+        <rect class="block" x="205" y="10"  width="55" height="40"/>
+        <rect class="block" x="260" y="10"  width="50" height="40"/>
+        <rect class="block" x="10"  y="60"  width="55" height="40"/>
+        <rect class="block-hot" x="75"  y="60"  width="55" height="40"/>
+        <rect class="block" x="140" y="60"  width="55" height="40"/>
+        <rect class="block" x="205" y="60"  width="55" height="40"/>
+        <rect class="block" x="260" y="60"  width="50" height="40"/>
+        <rect class="block" x="10"  y="110" width="55" height="40"/>
+        <rect class="block" x="75"  y="110" width="55" height="40"/>
+        <rect class="block" x="140" y="110" width="55" height="40"/>
+        <rect class="block-hot" x="205" y="110" width="55" height="40"/>
+        <rect class="block" x="260" y="110" width="50" height="40"/>
+        <!-- main roads -->
+        <line class="road-main" x1="67" y1="0"   x2="67"  y2="160"/>
+        <line class="road-main" x1="132" y1="0"  x2="132" y2="160"/>
+        <line class="road-main" x1="197" y1="0"  x2="197" y2="160"/>
+        <line class="road-main" x1="258" y1="0"  x2="258" y2="160"/>
+        <line class="road-main" x1="0"  y1="52"  x2="320" y2="52"/>
+        <line class="road-main" x1="0"  y1="102" x2="320" y2="102"/>
+        <!-- traffic flow arrows -->
+        <line class="flow-arrow" x1="30"  y1="52"  x2="60"  y2="52"/>
+        <line class="flow-arrow" x1="160" y1="52"  x2="190" y2="52"/>
+        <line class="flow-arrow" x1="67"  y1="20"  x2="67"  y2="48"/>
+        <line class="flow-arrow" x1="197" y1="110" x2="197" y2="98"/>
+        <!-- sensor nodes -->
+        <circle class="sensor-node" cx="37"  cy="30"  r="3"/>
+        <circle class="sensor-node" cx="102" cy="30"  r="3"/>
+        <circle class="sensor-node" cx="167" cy="30"  r="3"/>
+        <circle class="sensor-node" cx="232" cy="30"  r="3"/>
+        <circle class="sensor-node" cx="285" cy="30"  r="3"/>
+        <circle class="sensor-node" cx="37"  cy="80"  r="3"/>
+        <circle class="sensor-node" cx="102" cy="80"  r="3"/>
+        <circle class="sensor-node" cx="167" cy="80"  r="3"/>
+        <circle class="sensor-node" cx="232" cy="80"  r="3"/>
+        <circle class="sensor-node" cx="285" cy="80"  r="3"/>
+        <!-- density rings on hot-spots -->
+        <circle class="density-ring" cx="167" cy="30" r="12"/>
+        <circle class="density-ring" cx="102" cy="80" r="12"/>
+        <circle class="density-ring" cx="232" cy="130" r="12"/>
+        <!-- labels -->
+        <text class="city-label" x="12"  y="8">D01</text>
+        <text class="city-label" x="77"  y="8">D02</text>
+        <text class="city-label" x="142" y="8" style="fill:rgba(196,124,26,0.7)">D03 ●</text>
+        <text class="city-label" x="207" y="8">D04</text>
+        <text class="city-label" x="262" y="8">D05</text>
+      </svg>
+      <div style="font-size:9px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap">
+        <span style="color:var(--blue2)">■ Normal density</span>
+        <span style="color:var(--amber)">■ Stressed zone</span>
+        <span style="margin-left:auto;color:var(--teal2)">● Sensor node</span>
+      </div>
+      <!-- Dynamic weight display -->
+      <div style="margin-top:12px">
+        <div style="font-size:9px;color:var(--muted);letter-spacing:.1em;margin-bottom:8px;text-transform:uppercase">AI Dynamic Weights — Σwᵢ = 1.000</div>
+        <div class="weight-section">
+          <div class="w-row"><span class="w-label">w_T</span><div class="w-bar-track"><div class="w-bar-fill" id="wTbar" style="background:var(--blue2)"></div></div><span class="w-val" id="wTval">—</span></div>
+          <div class="w-row"><span class="w-label">w_P</span><div class="w-bar-track"><div class="w-bar-fill" id="wPbar" style="background:var(--teal2)"></div></div><span class="w-val" id="wPval">—</span></div>
+          <div class="w-row"><span class="w-label">w_E</span><div class="w-bar-track"><div class="w-bar-fill" id="wEbar" style="background:var(--gold)"></div></div><span class="w-val" id="wEval">—</span></div>
+          <div class="w-row"><span class="w-label">w_M</span><div class="w-bar-track"><div class="w-bar-fill" id="wMbar" style="background:var(--amber)"></div></div><span class="w-val" id="wMval">—</span></div>
+          <div class="w-row"><span class="w-label">w_I</span><div class="w-bar-track"><div class="w-bar-fill" id="wIbar" style="background:#E74C3C"></div></div><span class="w-val" id="wIval">—</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIVE SUBSYSTEM MODULES -->
+  <div>
+    <div class="slabel">Five Independent Urban Subsystems — TFS · PDS · ECS · MBS · ILS</div>
+    <div class="modules-row">
+      <div class="mcard tfs">
+        <div class="mc-head">
+          <div><div class="mc-acronym">TFS</div><div class="mc-full">Transport Flow<br>Subsystem</div></div>
+          <div class="mc-score" id="tfsScore">—</div>
+        </div>
+        <div class="mc-bar-track"><div class="mc-bar-fill" id="tfsBar"></div></div>
+        <div class="mc-metrics">
+          <div><div class="mc-m-l">V/C ratio</div><div class="mc-m-v" id="vcVal">—</div></div>
+          <div><div class="mc-m-l">BPR T(v)</div><div class="mc-m-v" id="tvVal">—</div></div>
+          <div><div class="mc-m-l">T₀ ratio</div><div class="mc-m-v" id="t0Val">—</div></div>
+        </div>
+      </div>
+      <div class="mcard pds">
+        <div class="mc-head">
+          <div><div class="mc-acronym">PDS</div><div class="mc-full">Population Density<br>Subsystem</div></div>
+          <div class="mc-score" id="pdsScore">—</div>
+        </div>
+        <div class="mc-bar-track"><div class="mc-bar-fill" id="pdsBar"></div></div>
+        <div class="mc-metrics">
+          <div><div class="mc-m-l">Pop/km²</div><div class="mc-m-v" id="densVal">—</div></div>
+          <div><div class="mc-m-l">Δ opt</div><div class="mc-m-v" id="deltaDVal">—</div></div>
+          <div><div class="mc-m-l">Census</div><div class="mc-m-v">Live</div></div>
+        </div>
+      </div>
+      <div class="mcard ecs">
+        <div class="mc-head">
+          <div><div class="mc-acronym">ECS</div><div class="mc-full">Energy Consumption<br>Subsystem</div></div>
+          <div class="mc-score" id="ecsScore">—</div>
+        </div>
+        <div class="mc-bar-track"><div class="mc-bar-fill" id="ecsBar"></div></div>
+        <div class="mc-metrics">
+          <div><div class="mc-m-l">S-D margin</div><div class="mc-m-v" id="sdMarginVal">—</div></div>
+          <div><div class="mc-m-l">Peak load</div><div class="mc-m-v" id="peakVal">—</div></div>
+          <div><div class="mc-m-l">Meters</div><div class="mc-m-v">Smart</div></div>
+        </div>
+      </div>
+      <div class="mcard mbs">
+        <div class="mc-head">
+          <div><div class="mc-acronym">MBS</div><div class="mc-full">Mobility Behavior<br>Subsystem</div></div>
+          <div class="mc-score" id="mbsScore">—</div>
+        </div>
+        <div class="mc-bar-track"><div class="mc-bar-fill" id="mbsBar"></div></div>
+        <div class="mc-metrics">
+          <div><div class="mc-m-l">PT share</div><div class="mc-m-v" id="ptVal">—</div></div>
+          <div><div class="mc-m-l">MNL util.</div><div class="mc-m-v" id="mnlVal">—</div></div>
+          <div><div class="mc-m-l">Model</div><div class="mc-m-v">Bayes</div></div>
+        </div>
+      </div>
+      <div class="mcard ils">
+        <div class="mc-head">
+          <div><div class="mc-acronym">ILS</div><div class="mc-full">Infrastructure Load<br>Subsystem</div></div>
+          <div class="mc-score" id="ilsScore">—</div>
+        </div>
+        <div class="mc-bar-track"><div class="mc-bar-fill" id="ilsBar"></div></div>
+        <div class="mc-metrics">
+          <div><div class="mc-m-l">Load/Limit</div><div class="mc-m-v" id="loadVal">—</div></div>
+          <div><div class="mc-m-l">Geom.mean</div><div class="mc-m-v" id="gmVal">—</div></div>
+          <div><div class="mc-m-l">Systems</div><div class="mc-m-v">k=6</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 2 CHARTS -->
+  <div class="row2">
+    <div class="panel">
+      <div class="chart-h">UHI — 72-Hour History &amp; 48-Hour AI Forecast</div>
+      <div class="chart-s">TFS + PDS + ECS + MBS + ILS composite · Dynamic AI weight calibration · Gradient boosting 15-min update</div>
+      <svg id="mainChart" width="100%" height="185" viewBox="0 0 900 185" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1B4F72" stop-opacity=".22"/>
+            <stop offset="100%" stop-color="#1B4F72" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="fcGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2471A3" stop-opacity=".15"/>
+            <stop offset="100%" stop-color="#2471A3" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0"    width="900" height="18.5" fill="rgba(192,57,43,0.07)"/>
+        <rect x="0" y="18.5" width="900" height="18.5" fill="rgba(196,124,26,0.05)"/>
+        <rect x="0" y="37"   width="900" height="27.5" fill="rgba(196,124,26,0.03)"/>
+        <rect x="0" y="64.5" width="900" height="120.5" fill="rgba(36,113,163,0.025)"/>
+        <line x1="0" y1="18.5" x2="900" y2="18.5" stroke="rgba(192,57,43,.4)"   stroke-width=".5" stroke-dasharray="4 3"/>
+        <line x1="0" y1="37"   x2="900" y2="37"   stroke="rgba(196,124,26,.4)"  stroke-width=".5" stroke-dasharray="4 3"/>
+        <line x1="0" y1="64.5" x2="900" y2="64.5" stroke="rgba(36,113,163,.35)" stroke-width=".5" stroke-dasharray="4 3"/>
+        <text x="4" y="14"   font-family="Inconsolata" font-size="8" fill="rgba(192,57,43,.65)">0.55  CRITICAL BREACH</text>
+        <text x="4" y="32"   font-family="Inconsolata" font-size="8" fill="rgba(196,124,26,.65)">0.70  SYSTEMIC MITIGATION</text>
+        <text x="4" y="57"   font-family="Inconsolata" font-size="8" fill="rgba(196,124,26,.65)">0.85  STRESSED WARNING</text>
+        <text x="4" y="82"   font-family="Inconsolata" font-size="8" fill="rgba(36,113,163,.65)">OPTIMIZED URBAN FLOW</text>
+        <path id="chartArea"  fill="url(#areaGrad)"/>
+        <path id="chartLine"  fill="none" stroke="#1B4F72" stroke-width="2" stroke-linejoin="round"/>
+        <path id="fcBandPath" fill="url(#fcGrad)"/>
+        <path id="fcLinePath" fill="none" stroke="#2471A3" stroke-width="1.5" stroke-dasharray="5 3" stroke-linejoin="round"/>
+        <circle id="nowDot" r="4.5" fill="#2471A3" stroke="#C8D8E8" stroke-width="1.5"/>
+        <g id="xGrid"   fill="none" stroke="rgba(255,255,255,0.05)" stroke-width=".5"/>
+        <g id="xLabels" font-family="Inconsolata" font-size="8" fill="rgba(127,140,141,.75)"/>
+      </svg>
+    </div>
+    <div class="panel">
+      <div class="chart-h">Subsystem Score Heatmap — D_scores(t)</div>
+      <div class="chart-s">Five subsystems × 15-min cycle · Mahalanobis anomaly detection · 24–48h early warning</div>
+      <div id="subsystemGrid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:10px"></div>
+      <div style="display:flex;gap:8px;align-items:center;font-size:9px;color:var(--muted);flex-wrap:wrap;letter-spacing:.07em">
+        <span style="display:flex;align-items:center;gap:3px"><span style="width:9px;height:9px;border-radius:2px;background:rgba(36,113,163,.45);display:inline-block"></span>Score&gt;0.80</span>
+        <span style="display:flex;align-items:center;gap:3px"><span style="width:9px;height:9px;border-radius:2px;background:rgba(196,124,26,.45);display:inline-block"></span>0.60–0.80</span>
+        <span style="display:flex;align-items:center;gap:3px"><span style="width:9px;height:9px;border-radius:2px;background:rgba(192,57,43,.45);display:inline-block"></span>&lt;0.60</span>
+        <span style="margin-left:auto;color:var(--teal2)">GBM weights</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 3 -->
+  <div class="row3">
+    <div class="panel">
+      <div class="chart-h">48h AI Trajectory Forecast</div>
+      <div class="chart-s">Gradient boosting weight predictor · Mahalanobis anomaly · ±σ confidence band</div>
+      <svg id="fcChart" width="100%" height="155" viewBox="0 0 380 155" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="fg3" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2471A3" stop-opacity=".18"/>
+            <stop offset="100%" stop-color="#2471A3" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <line x1="0" y1="117" x2="380" y2="117" stroke="rgba(255,255,255,.04)" stroke-width=".5"/>
+        <line x1="0" y1="78"  x2="380" y2="78"  stroke="rgba(255,255,255,.04)" stroke-width=".5"/>
+        <line x1="0" y1="39"  x2="380" y2="39"  stroke="rgba(255,255,255,.04)" stroke-width=".5"/>
+        <text x="4" y="121" font-family="Inconsolata" font-size="7.5" fill="rgba(127,140,141,.6)">0.70</text>
+        <text x="4" y="82"  font-family="Inconsolata" font-size="7.5" fill="rgba(127,140,141,.6)">0.85</text>
+        <text x="4" y="43"  font-family="Inconsolata" font-size="7.5" fill="rgba(127,140,141,.6)">1.00</text>
+        <path id="fcBand2" fill="url(#fg3)"/>
+        <path id="fcLine2" fill="none" stroke="#2471A3" stroke-width="2" stroke-dasharray="5 3"/>
+        <line id="nowL" stroke="rgba(255,255,255,.12)" stroke-width="1" stroke-dasharray="2 2"/>
+        <text id="nowLbl" font-family="Inconsolata" font-size="7.5" fill="rgba(255,255,255,.3)">NOW</text>
+      </svg>
+      <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--muted);letter-spacing:.05em;margin-top:4px">
+        <span>T+0h</span><span>T+12h</span><span>T+24h</span><span>T+36h</span><span>T+48h</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="chart-h">Governing Equations</div>
+      <div class="chart-s">CITYMIND v1.0.0 analytical core</div>
+      <div class="eq"><div class="eq-n">Eq. 1 — Transport Flow (BPR)</div><div class="eq-t">T(v) = T₀·[1 + α·(V/C)^β]<br>T_score = 1 - V_demand/C_capacity</div></div>
+      <div class="eq"><div class="eq-n">Eq. 3 — Energy Supply-Demand Balance</div><div class="eq-t">E_score = (Supply_grid - Demand_urban) / Supply_grid</div></div>
+      <div class="eq"><div class="eq-n">Eq. 6 — AI Dynamic Weight Calibration</div><div class="eq-t">w(t) = GBM[Score_vector, historical]<br>s.t. Σwᵢ = 1.0, wᵢ ≥ 0</div></div>
+      <div class="eq"><div class="eq-n">Eq. 7 — Urban Health Index</div><div class="eq-t">UHI = w_T·T + w_P·P + w_E·E + w_M·M + w_I·I</div></div>
+    </div>
+
+    <div class="panel">
+      <div class="chart-h">Safety Bounds &amp; Governance Thresholds</div>
+      <div class="chart-s">CITY-INTEL-01 · v1.0.0 certification bounds</div>
+      <table class="ttable">
+        <thead><tr><th>Parameter</th><th>Current</th><th>Bound</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>UHI</td><td id="tUHI">—</td><td>≥ 0.85</td><td><span class="tdot" style="background:#3498DB"></span><span style="color:#3498DB">Optimized</span></td></tr>
+          <tr><td>T_score</td><td id="tT">—</td><td>≥ 0.70</td><td><span class="tdot" style="background:#2ECC71"></span><span style="color:#2ECC71">OK</span></td></tr>
+          <tr><td>E_score</td><td id="tE">—</td><td>≥ 0.60</td><td><span class="tdot" style="background:#2ECC71"></span><span style="color:#2ECC71">OK</span></td></tr>
+          <tr><td>M_score</td><td id="tM">—</td><td>≥ 0.35</td><td><span class="tdot" style="background:#2ECC71"></span><span style="color:#2ECC71">OK</span></td></tr>
+          <tr><td>I_score</td><td id="tI">—</td><td>≥ 0.70</td><td><span class="tdot" style="background:#2ECC71"></span><span style="color:#2ECC71">OK</span></td></tr>
+          <tr><td>Σwᵢ</td><td id="tW">—</td><td>= 1.000</td><td><span class="tdot" style="background:#2ECC71"></span><span style="color:#2ECC71">OK</span></td></tr>
+          <tr><td>D_Mahal.</td><td id="tDm">—</td><td>&lt; 3σ</td><td><span class="tdot" style="background:#C47C1A"></span><span style="color:#C47C1A">Watch</span></td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--border2)">
+        <div style="font-size:9px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px">Validation v1.0.0 — Three Cities</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:10px">
+          <span style="color:var(--muted)">UHI Accuracy</span><span style="color:var(--blue2)">±4.2%</span>
+          <span style="color:var(--muted)">TFS Accuracy</span><span style="color:var(--blue2)">±3.73%</span>
+          <span style="color:var(--muted)">ECS Accuracy</span><span style="color:var(--blue2)">±3.6%</span>
+          <span style="color:var(--muted)">Anomaly Det.</span><span style="color:var(--blue2)">91.6%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div class="tooltip" id="tip"></div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="logo">CITYMIND</div>
+        <p>Urban Human Systems Intelligence: Independent Subsystem Modeling and AI-Assisted UHI Aggregation.</p>
+        <p>UHI Accuracy ±4.2% · Anomaly Detection 91.6% · 24-48h Warning Lead. Open-source under MIT License.</p>
+        <div class="footer-meta">
+          Version 1.0.0 · MIT License<br/>
+          DOI: <a href="https://doi.org/10.5281/zenodo.20444647">10.5281/zenodo.20444647</a><br/>
+          OSF: <a href="https://doi.org/10.17605/OSF.IO/AN2HV">10.17605/OSF.IO/AN2HV</a><br/>
+          ORCID: <a href="https://orcid.org/0009-0003-8903-0029">0009-0003-8903-0029</a>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="/index.html">🏠 Home</a></li>
+          <li><a href="/dashboard.html">⚙️ Dashboard</a></li>
+          <li><a href="/results.html">📊 Results</a></li>
+          <li><a href="/documentation.html">📚 Documentation</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Code Repositories</h4>
+        <ul>
+          <li><a href="https://github.com/gitdeeper13/CITYMIND">🐙 GitHub (Primary) <span class="fext">↗</span></a></li>
+          <li><a href="https://gitlab.com/gitdeeper13/CITYMIND">🦊 GitLab (Mirror) <span class="fext">↗</span></a></li>
+          <li><a href="https://bitbucket.org/gitdeeper-13/CITYMIND">🪣 Bitbucket <span class="fext">↗</span></a></li>
+          <li><a href="https://codeberg.org/gitdeeper13/CITYMIND">🏔️ Codeberg <span class="fext">↗</span></a></li>
+          <li><a href="https://pypi.org/project/citymind-engine">🐍 PyPI Package <span class="fext">↗</span></a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="https://doi.org/10.5281/zenodo.20444647">📄 Research Paper <span class="fext">↗</span></a></li>
+          <li><a href="https://doi.org/10.5281/zenodo.20444647">📊 Zenodo Archive <span class="fext">↗</span></a></li>
+          <li><a href="https://osf.io/r7ebg">📋 OSF Project <span class="fext">↗</span></a></li>
+          <li><a href="https://orcid.org/0009-0003-8903-0029">👤 ORCID Profile <span class="fext">↗</span></a></li>
+          <li><a href="mailto:gitdeeper@gmail.com">✉️ Contact Author</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>Copyright © CITYMIND 🏙️ 2026 | All rights reserved</p>
+      <div class="flinks">
+        <a href="https://github.com/gitdeeper13/CITYMIND">GitHub</a>
+        <a href="https://pypi.org/project/citymind-engine">PyPI</a>
+        <a href="https://doi.org/10.5281/zenodo.20444647">Zenodo</a>
+        <a href="https://orcid.org/0009-0003-8903-0029">ORCID</a>
+        <a href="https://citymind-v1.netlify.app">Website</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// State
+const S={
+  uhi:0.891, t:0.824, p:0.908, e:0.782, m:0.874, i:0.843,
+  dm:2.61, wT:0.22, wP:0.18, wE:0.24, wM:0.17, wI:0.19,
+  vc:0.71, tv:1.18, dens:8820, sdm:0.12, peak:0.78, pt:0.43, load:0.34
+};
+
+function genHist(n,base,noise,lo,hi){const a=[];let v=base;for(let i=0;i<n;i++){v+=(Math.random()-.5)*noise-(v-base)*.04;v=Math.max(lo,Math.min(hi,v));a.push(v);}return a;}
+const HIST=genHist(288,0.891,0.006,0.862,0.924);
+
+function genFc(start,n){const pts=[],lo=[],hi=[];let v=start;for(let i=0;i<n;i++){v-=.00020+Math.random()*.00018;v=Math.max(.78,v);const u=.005+i*.0004;pts.push(v);lo.push(v-u);hi.push(v+u);}return{pts,lo,hi};}
+const FC=genFc(S.uhi,96);
+
+// Subsystem heatmap data (30 time-steps × 5 subsystems)
+const HEATDATA=Array.from({length:30},(_,i)=>({
+  id:`T${String(Math.floor(i/5)+1).padStart(2,'0')}-${['TFS','PDS','ECS','MBS','ILS'][i%5]}`,
+  sub:['TFS','PDS','ECS','MBS','ILS'][i%5],
+  score:.45+Math.random()*.52
+}));
+HEATDATA[7].score=0.52; HEATDATA[12].score=0.48; HEATDATA[19].score=0.55; HEATDATA[24].score=0.43;
+
+function tick(){document.getElementById('clock').textContent=new Date().toISOString().replace('T',' ').slice(0,19)+' UTC';}
+setInterval(tick,1000);tick();
+
+function setGauge(v){
+  const arc=document.getElementById('gArc');
+  const C=2*Math.PI*85;
+  arc.style.strokeDasharray=C;
+  arc.style.strokeDashoffset=C*(1-v);
+  arc.style.stroke=v>=0.85?'#2471A3':v>=0.70?'#C47C1A':v>=0.55?'#E67E22':'#C0392B';
+  document.getElementById('uhiNum').textContent=v.toFixed(3);
+  document.getElementById('uhiChg').textContent='↑ +0.002 vs prev. cycle';
+}
+
+function setSignal(v){
+  const b=document.getElementById('sigBadge'),t=document.getElementById('sigText');
+  b.className='sig-badge';
+  if(v>=0.85){b.classList.add('steady');t.textContent='🟢 OPTIMIZED URBAN FLOW';}
+  else if(v>=0.70){b.classList.add('warn');t.textContent='🟠 STRESSED SUBSYSTEM WARNING';}
+  else if(v>=0.55){b.classList.add('warn');t.textContent='🟠 SYSTEMIC MITIGATION PHASE';}
+  else{b.classList.add('crit');t.textContent='🔴 CRITICAL INFRASTRUCTURE BREACH';}
+}
+
+function initCards(){
+  document.getElementById('tVal').textContent=S.t.toFixed(3);
+  document.getElementById('pVal').textContent=S.p.toFixed(3);
+  document.getElementById('eVal').textContent=S.e.toFixed(3);
+  document.getElementById('mVal').textContent=S.m.toFixed(3);
+  document.getElementById('iVal').textContent=S.i.toFixed(3);
+  document.getElementById('wSumVal').textContent=(S.wT+S.wP+S.wE+S.wM+S.wI).toFixed(3);
+  document.getElementById('dmVal').textContent=S.dm.toFixed(2);
+  document.getElementById('fcVal').textContent=FC.pts[FC.pts.length-1].toFixed(3);
+  // table
+  document.getElementById('tUHI').textContent=S.uhi.toFixed(3);
+  document.getElementById('tT').textContent=S.t.toFixed(3);
+  document.getElementById('tE').textContent=S.e.toFixed(3);
+  document.getElementById('tM').textContent=S.m.toFixed(3);
+  document.getElementById('tI').textContent=S.i.toFixed(3);
+  document.getElementById('tW').textContent=(S.wT+S.wP+S.wE+S.wM+S.wI).toFixed(3);
+  document.getElementById('tDm').textContent=S.dm.toFixed(2);
+}
+
+function initModules(){
+  document.getElementById('tfsScore').textContent=S.t.toFixed(2);
+  document.getElementById('pdsScore').textContent=S.p.toFixed(2);
+  document.getElementById('ecsScore').textContent=S.e.toFixed(2);
+  document.getElementById('mbsScore').textContent=S.m.toFixed(2);
+  document.getElementById('ilsScore').textContent=S.i.toFixed(2);
+  document.getElementById('vcVal').textContent=S.vc.toFixed(2);
+  document.getElementById('tvVal').textContent=S.tv.toFixed(2)+'×T₀';
+  document.getElementById('t0Val').textContent='1.18';
+  document.getElementById('densVal').textContent=(S.dens/1000).toFixed(1)+'k';
+  document.getElementById('deltaDVal').textContent='-3.8%';
+  document.getElementById('sdMarginVal').textContent=(S.sdm*100).toFixed(0)+'%';
+  document.getElementById('peakVal').textContent=(S.peak*100).toFixed(0)+'%';
+  document.getElementById('ptVal').textContent=(S.pt*100).toFixed(0)+'%';
+  document.getElementById('mnlVal').textContent='0.76';
+  document.getElementById('loadVal').textContent=S.load.toFixed(2);
+  document.getElementById('gmVal').textContent='0.843';
+  setTimeout(()=>{
+    document.getElementById('tfsBar').style.width=(S.t*100)+'%';
+    document.getElementById('pdsBar').style.width=(S.p*100)+'%';
+    document.getElementById('ecsBar').style.width=(S.e*100)+'%';
+    document.getElementById('mbsBar').style.width=(S.m*100)+'%';
+    document.getElementById('ilsBar').style.width=(S.i*100)+'%';
+  },300);
+}
+
+function initWeights(){
+  const total=S.wT+S.wP+S.wE+S.wM+S.wI;
+  const items=[
+    ['wTbar','wTval',S.wT],['wPbar','wPval',S.wP],
+    ['wEbar','wEval',S.wE],['wMbar','wMval',S.wM],
+    ['wIbar','wIval',S.wI]
+  ];
+  items.forEach(([bId,vId,w])=>{
+    document.getElementById(vId).textContent=w.toFixed(3);
+    setTimeout(()=>{document.getElementById(bId).style.width=(w/total*100)+'%';},500);
+  });
+}
+
+function drawMainChart(){
+  const W=900,H=185,PL=4,PR=4,PT=2,PB=16;
+  const cW=W-PL-PR,cH=H-PT-PB;
+  const yS=v=>PT+cH*(1-(v-.78)/.22);
+  const n=HIST.length;
+  const pts=HIST.map((v,i)=>({x:PL+(i/(n-1))*cW,y:yS(v)}));
+  const last=pts[n-1];
+  let area=`M${pts[0].x},${H-PB}`;pts.forEach(p=>area+=` L${p.x},${p.y}`);area+=` L${last.x},${H-PB}Z`;
+  document.getElementById('chartArea').setAttribute('d',area);
+  let line=`M${pts[0].x},${pts[0].y}`;pts.slice(1).forEach(p=>line+=` L${p.x},${p.y}`);
+  document.getElementById('chartLine').setAttribute('d',line);
+  const fn=52,fw=cW*.22;
+  const fpts=FC.pts.slice(0,fn).map((v,i)=>({x:last.x+(i/fn)*fw,y:yS(v)}));
+  const flo=FC.lo.slice(0,fn).map((v,i)=>({x:last.x+(i/fn)*fw,y:yS(Math.max(.78,v))}));
+  const fhi=FC.hi.slice(0,fn).map((v,i)=>({x:last.x+(i/fn)*fw,y:yS(Math.min(1,v))}));
+  let fband=`M${flo[0].x},${flo[0].y}`;flo.forEach(p=>fband+=` L${p.x},${p.y}`);[...fhi].reverse().forEach(p=>fband+=` L${p.x},${p.y}`);fband+='Z';
+  document.getElementById('fcBandPath').setAttribute('d',fband);
+  let fline=`M${last.x},${last.y}`;fpts.forEach(p=>fline+=` L${p.x},${p.y}`);
+  document.getElementById('fcLinePath').setAttribute('d',fline);
+  document.getElementById('nowDot').setAttribute('cx',last.x);
+  document.getElementById('nowDot').setAttribute('cy',last.y);
+  const tg=document.getElementById('xGrid'),lg=document.getElementById('xLabels');
+  tg.innerHTML='';lg.innerHTML='';
+  for(let i=0;i<=6;i++){const x=PL+(i/6)*cW;tg.innerHTML+=`<line x1="${x}" y1="${PT}" x2="${x}" y2="${H-PB}"/>`;lg.innerHTML+=`<text x="${x+2}" y="${H-2}">${i===6?'NOW':`${(6-i)*12}h ago`}</text>`;}
+}
+
+function drawSubsystemGrid(){
+  const grid=document.getElementById('subsystemGrid');grid.innerHTML='';
+  const tip=document.getElementById('tip');
+  const subColors={'TFS':'36,113,163','PDS':'23,165,137','ECS':'212,172,13','MBS':'196,124,26','ILS':'231,76,60'};
+  HEATDATA.forEach(c=>{
+    const sc=c.score;
+    const [r,g,b]=subColors[c.sub].split(',');
+    const alpha=sc>0.80?.45+sc*.1:sc>0.60?.25+sc*.2:.15+sc*.3;
+    const bg=`rgba(${sc>0.80?r:sc>0.60?'196,124,26':'192,57,43'},${alpha})`;
+    const el=document.createElement('div');
+    el.style.cssText=`background:${bg};border-radius:2px;border:1px solid rgba(255,255,255,.04);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;aspect-ratio:1;cursor:default;transition:transform .15s;`;
+    el.innerHTML=`<div style="font-size:7px;color:rgba(255,255,255,.45);letter-spacing:.04em">${c.sub}</div><div style="font-family:Rajdhani,sans-serif;font-size:11px;font-weight:700;color:#fff">${sc.toFixed(2)}</div>`;
+    el.addEventListener('mouseenter',()=>{el.style.transform='scale(1.12)';tip.innerHTML=`<b>${c.id}</b><br>Score = ${sc.toFixed(4)}<br>Subsystem: ${c.sub}<br>${sc>0.80?'✓ Optimized':sc>0.60?'⚠ Stressed':'✗ Critical'}`;tip.style.display='block';});
+    el.addEventListener('mousemove',e=>{tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY-32)+'px';});
+    el.addEventListener('mouseleave',()=>{el.style.transform='';tip.style.display='none';});
+    grid.appendChild(el);
+  });
+}
+
+function drawFcChart(){
+  const W=380,H=155,P=8;
+  const cW=W-P*2,cH=H-P*2;
+  const n=FC.pts.length;
+  const yS=v=>P+cH*(1-(v-.70)/.30);
+  const xS=i=>P+(i/(n-1))*cW;
+  const pts=FC.pts.map((v,i)=>({x:xS(i),y:yS(v)}));
+  const lo=FC.lo.map((v,i)=>({x:xS(i),y:yS(Math.max(.70,v))}));
+  const hi=FC.hi.map((v,i)=>({x:xS(i),y:yS(Math.min(1,v))}));
+  let band=`M${lo[0].x},${lo[0].y}`;lo.forEach(p=>band+=` L${p.x},${p.y}`);[...hi].reverse().forEach(p=>band+=` L${p.x},${p.y}`);band+='Z';
+  document.getElementById('fcBand2').setAttribute('d',band);
+  let main=`M${pts[0].x},${pts[0].y}`;pts.slice(1).forEach(p=>main+=` L${p.x},${p.y}`);
+  document.getElementById('fcLine2').setAttribute('d',main);
+  document.getElementById('nowL').setAttribute('x1',P);document.getElementById('nowL').setAttribute('y1',P);
+  document.getElementById('nowL').setAttribute('x2',P);document.getElementById('nowL').setAttribute('y2',H-P);
+  document.getElementById('nowLbl').setAttribute('x',P+2);document.getElementById('nowLbl').setAttribute('y',P+10);
+}
+
+function liveTick(){
+  S.uhi+=(Math.random()-.49)*.001;S.uhi=Math.max(.875,Math.min(.912,S.uhi));
+  S.t  +=(Math.random()-.5)*.004;S.t  =Math.max(.79,Math.min(.88,S.t));
+  S.e  +=(Math.random()-.5)*.004;S.e  =Math.max(.74,Math.min(.83,S.e));
+  S.dm +=(Math.random()-.5)*.06;S.dm  =Math.max(2.1,Math.min(3.1,S.dm));
+  setGauge(S.uhi);setSignal(S.uhi);
+  document.getElementById('tVal').textContent=S.t.toFixed(3);
+  document.getElementById('eVal').textContent=S.e.toFixed(3);
+  document.getElementById('dmVal').textContent=S.dm.toFixed(2);
+  document.getElementById('tUHI').textContent=S.uhi.toFixed(3);
+  document.getElementById('tT').textContent=S.t.toFixed(3);
+  document.getElementById('tE').textContent=S.e.toFixed(3);
+  document.getElementById('tDm').textContent=S.dm.toFixed(2);
+}
+
+window.addEventListener('DOMContentLoaded',()=>{
+  setGauge(S.uhi);setSignal(S.uhi);
+  initCards();initModules();initWeights();
+  drawMainChart();drawSubsystemGrid();drawFcChart();
+  setInterval(liveTick,3200);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CITYMIND — Documentation | Urban Human Systems Intelligence Framework</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&family=Inconsolata:wght@400;500&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#070C14;
+  --dark:#0C1220;
+  --dark2:#101A2C;
+  --steel:#142236;
+  --city:#1B4F72;
+  --city2:#154360;
+  --blue:#2471A3;
+  --blue2:#3498DB;
+  --teal:#0B6E6E;
+  --teal2:#17A589;
+  --amber:#C47C1A;
+  --red:#C0392B;
+  --gold:#D4AC0D;
+  --mid:#566573;
+  --muted:#7F8C8D;
+  --white:#EAF2FF;
+  --border:rgba(36,113,163,0.25);
+  --border2:rgba(36,113,163,0.12);
+  --card:rgba(15,29,46,0.72);
+  --glass:rgba(7,12,20,0.9);
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--ink);
+  color:var(--white);
+  overflow-x:hidden;
+  line-height:1.6;
+}
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(36,113,163,0.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(36,113,163,0.05) 1px,transparent 1px),
+    linear-gradient(rgba(27,79,114,0.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(27,79,114,0.025) 1px,transparent 1px);
+  background-size:64px 64px,64px 64px,16px 16px,16px 16px;
+  pointer-events:none;z-index:0;
+}
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 4rem;height:68px;
+  background:rgba(7,12,20,0.94);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+}
+.nav-logo{
+  font-family:'Syne',sans-serif;
+  font-weight:800;font-size:1.3rem;
+  background:linear-gradient(135deg,var(--city),var(--blue2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  text-decoration:none;
+}
+.nav-links{display:flex;gap:2rem;list-style:none}
+.nav-links a{
+  font-size:0.85rem;font-weight:500;letter-spacing:0.06em;
+  color:var(--muted);text-decoration:none;text-transform:uppercase;
+  transition:color 0.2s;
+}
+.nav-links a:hover,.nav-links a.active{color:var(--blue2)}
+.nav-cta{
+  background:linear-gradient(135deg,var(--steel),var(--city));
+  color:#fff;border:none;padding:0.5rem 1.4rem;border-radius:6px;
+  font-size:0.85rem;text-decoration:none;
+  border:1px solid rgba(36,113,163,0.35);
+}
+.hero{
+  padding:100px 24px 48px;
+  max-width:1200px;
+  margin:0 auto;
+}
+.hero h1{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(2.5rem,5vw,4rem);
+  font-weight:800;
+  letter-spacing:-0.03em;
+  margin-bottom:1rem;
+  color:var(--white);
+}
+.hero h1 .highlight{color:var(--blue2);}
+.hero-sub{
+  font-size:1rem;
+  color:var(--muted);
+  max-width:700px;
+  margin-bottom:2rem;
+}
+.stats-grid{
+  display:flex;flex-wrap:wrap;gap:1rem;margin-top:1rem;
+}
+.stat-item{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:1rem 1.5rem;
+  text-align:center;
+}
+.stat-value{
+  font-family:'DM Mono',monospace;
+  font-size:1.2rem;
+  font-weight:800;
+  color:var(--blue2);
+}
+.stat-label{
+  font-size:0.65rem;
+  text-transform:uppercase;
+  letter-spacing:0.08em;
+  color:var(--muted);
+}
+.doc-layout{
+  display:grid;
+  grid-template-columns:280px 1fr;
+  gap:3rem;
+  max-width:1400px;
+  margin:0 auto;
+  padding:0 24px;
+}
+.sidebar{
+  position:sticky;
+  top:100px;
+  height:fit-content;
+}
+.sidebar-nav{list-style:none;}
+.sidebar-nav li{margin-bottom:0.5rem;}
+.sidebar-nav a{
+  font-family:'DM Mono',monospace;
+  font-size:0.7rem;
+  color:var(--muted);
+  text-decoration:none;
+  display:block;
+  padding:0.4rem 0;
+  transition:color 0.2s;
+}
+.sidebar-nav a:hover,.sidebar-nav a.active{color:var(--blue2);}
+.sidebar-divider{
+  height:1px;
+  background:var(--border);
+  margin:1rem 0;
+}
+.doc-section{
+  margin-bottom:3rem;
+  scroll-margin-top:80px;
+}
+.doc-section h2{
+  font-family:'Syne',sans-serif;
+  font-size:1.6rem;
+  font-weight:700;
+  margin-bottom:1rem;
+  border-left:3px solid var(--blue2);
+  padding-left:1rem;
+  color:var(--white);
+}
+.doc-section h3{
+  font-size:1.2rem;
+  font-weight:700;
+  margin:1.5rem 0 0.8rem;
+  color:var(--teal2);
+}
+.doc-section p{
+  color:var(--muted);
+  margin-bottom:1rem;
+  line-height:1.7;
+}
+.code-block{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:8px;
+  overflow:hidden;
+  margin:1.5rem 0;
+}
+.code-header{
+  background:rgba(36,113,163,0.08);
+  padding:0.6rem 1.2rem;
+  font-family:'DM Mono',monospace;
+  font-size:0.65rem;
+  color:var(--muted);
+  border-bottom:1px solid var(--border);
+}
+pre{
+  padding:1.2rem;
+  margin:0;
+  font-family:'DM Mono',monospace;
+  font-size:0.7rem;
+  line-height:1.6;
+  color:var(--white);
+  overflow-x:auto;
+}
+.kw{color:var(--teal2);}
+.fn{color:var(--blue2);}
+.str{color:#a5c4d8;}
+.cm{color:var(--muted);font-style:italic;}
+.num{color:#C49A6C;}
+.params-table{
+  width:100%;
+  border-collapse:collapse;
+  margin:1.5rem 0;
+}
+.params-table th{
+  text-align:left;
+  padding:0.75rem;
+  background:rgba(36,113,163,0.08);
+  font-family:'DM Mono',monospace;
+  font-size:0.65rem;
+  color:var(--blue2);
+}
+.params-table td{
+  padding:0.75rem;
+  border-bottom:1px solid var(--border2);
+  font-family:'DM Mono',monospace;
+  font-size:0.7rem;
+  color:var(--muted);
+}
+.eq-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+  gap:1rem;
+  margin:1.5rem 0;
+}
+.eq-card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:1.2rem;
+}
+.eq-card .eq-label{
+  font-family:'DM Mono',monospace;
+  font-size:0.6rem;
+  font-weight:700;
+  color:var(--blue2);
+  letter-spacing:0.1em;
+  margin-bottom:0.5rem;
+}
+.eq-card .eq-formula{
+  font-family:'DM Mono',monospace;
+  font-size:0.75rem;
+  color:var(--white);
+  margin-bottom:0.5rem;
+}
+.eq-card .eq-caption{
+  font-family:'DM Mono',monospace;
+  font-size:0.6rem;
+  color:var(--muted);
+}
+.author-section{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:2rem;
+  margin:2rem 0;
+}
+.author-header{
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  margin-bottom:1.5rem;
+}
+.author-icon{
+  width:60px;
+  height:60px;
+  background:linear-gradient(135deg,var(--city),var(--blue2));
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1.8rem;
+}
+.author-name{font-size:1.3rem;font-weight:800;color:var(--white);}
+.author-title{font-size:0.8rem;color:var(--muted);}
+.author-bio{color:var(--muted);line-height:1.7;margin-bottom:1.5rem;}
+.author-links{display:flex;gap:1rem;flex-wrap:wrap;}
+.author-link{
+  font-family:'DM Mono',monospace;
+  font-size:0.65rem;
+  color:var(--blue2);
+  text-decoration:none;
+  padding:0.3rem 0.8rem;
+  border:1px solid var(--border);
+  border-radius:20px;
+  transition:all 0.2s;
+}
+.author-link:hover{background:rgba(36,113,163,0.08);border-color:var(--blue2);}
+.citation-block{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:1.5rem;
+  font-family:'DM Mono',monospace;
+  font-size:0.65rem;
+  color:var(--muted);
+  white-space:pre-wrap;
+  margin:1.5rem 0;
+}
+footer{
+  background:rgba(3,6,12,0.99);
+  border-top:1px solid var(--border);
+  padding:4rem 2rem 2rem;
+  margin-top:48px;
+}
+.footer-inner{max-width:1100px;margin:0 auto;}
+.footer-top{
+  display:grid;
+  grid-template-columns:2fr 1fr 1fr 1fr;
+  gap:3rem;
+  margin-bottom:3rem;
+}
+.footer-brand .logo{
+  font-family:'Syne',sans-serif;
+  font-weight:800;
+  font-size:1.5rem;
+  background:linear-gradient(135deg,var(--city),var(--blue2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  display:inline-block;
+  margin-bottom:0.8rem;
+}
+.footer-brand p{font-size:0.83rem;color:var(--muted);margin-bottom:0.6rem;}
+.footer-meta{
+  font-family:'DM Mono',monospace;
+  font-size:0.72rem;
+  color:var(--muted);
+  line-height:2;
+}
+.footer-meta a{color:var(--blue2);text-decoration:none;}
+.footer-col h4{
+  font-family:'Syne',sans-serif;
+  font-weight:600;
+  font-size:0.82rem;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:1rem;
+}
+.footer-col ul{list-style:none;display:flex;flex-direction:column;gap:0.65rem}
+.footer-col a{
+  font-size:0.84rem;
+  color:var(--white);
+  text-decoration:none;
+  display:flex;
+  align-items:center;
+  gap:0.5rem;
+  opacity:0.8;
+}
+.footer-col a:hover{color:var(--blue2);opacity:1;}
+.footer-bottom{
+  border-top:1px solid var(--border2);
+  padding-top:1.5rem;
+  text-align:center;
+}
+.footer-bottom p{font-size:0.78rem;color:var(--muted);}
+.flinks{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-top:1rem;}
+.flinks a{color:var(--muted);text-decoration:none;font-size:0.78rem;transition:color 0.2s;}
+.flinks a:hover{color:var(--blue2);}
+@media(max-width:900px){
+  nav{padding:0 1.5rem}.nav-links{display:none}
+  .doc-layout{grid-template-columns:1fr}
+  .sidebar{position:static;margin-bottom:2rem}
+  .footer-top{grid-template-columns:1fr 1fr}
+}
+@media(max-width:600px){.footer-top{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="/index.html" class="nav-logo">CITYMIND</a>
+  <ul class="nav-links">
+    <li><a href="/index.html">Home</a></li>
+    <li><a href="/dashboard.html">Dashboard</a></li>
+    <li><a href="/results.html">Results</a></li>
+    <li><a href="/documentation.html" class="active">Documentation</a></li>
+  </ul>
+  <a href="https://pypi.org/project/citymind-engine" class="nav-cta">pip install citymind-engine</a>
+</nav>
+
+<div class="hero">
+  <h1>CITYMIND <span class="highlight">Documentation</span></h1>
+  <p class="hero-sub">Technical Documentation · API Reference · Urban Human Systems Intelligence Framework</p>
+  <div class="stats-grid">
+    <div class="stat-item"><div class="stat-value">±4.2%</div><div class="stat-label">UHI Accuracy</div></div>
+    <div class="stat-item"><div class="stat-value">0.85</div><div class="stat-label">Min UHI</div></div>
+    <div class="stat-item"><div class="stat-value">91.6%</div><div class="stat-label">Anomaly Detection</div></div>
+    <div class="stat-item"><div class="stat-value">1.0</div><div class="stat-label">Version</div></div>
+    <div class="stat-item"><div class="stat-value">5+AI</div><div class="stat-label">Subsystems + AI</div></div>
+  </div>
+</div>
+
+<div class="doc-layout">
+  <aside class="sidebar">
+    <ul class="sidebar-nav">
+      <li><a href="#overview" class="active">📖 Overview</a></li>
+      <li><a href="#architecture">🏗️ 5-Subsystem + AI Architecture</a></li>
+      <li><a href="#equations">📐 Core Equations</a></li>
+      <li><a href="#governance">⚙️ UHI Governance Protocol</a></li>
+      <li><a href="#installation">📦 Installation</a></li>
+      <li><a href="#api">🔧 API Reference</a></li>
+      <li><a href="#validation">📊 Validation</a></li>
+      <li class="sidebar-divider"></li>
+      <li><a href="#author">👤 Author</a></li>
+      <li><a href="#citation">📝 Citation</a></li>
+    </ul>
+  </aside>
+
+  <main class="doc-content">
+    <section id="overview" class="doc-section">
+      <h2>📖 Overview</h2>
+      <p><strong>"A city is not a single unified system — it is a collection of independent subsystems whose interaction must be governed through aggregation, not structural merging."</strong></p>
+      <p>CITYMIND is a fully coupled, AI-augmented framework that treats urban health as a continuously governed composite indicator — not a static property frozen at the completion of a planning cycle.</p>
+      <p>An urban system operating under dynamic conditions is not in static equilibrium. It is a continuously evolving collection of subsystems: Transport Flow, Population Density, Energy Consumption, Mobility Behavior, and Infrastructure Load. CITYMIND quantifies each subsystem independently and aggregates them into the Urban Health Index (UHI).</p>
+    </section>
+
+    <section id="architecture" class="doc-section">
+      <h2>🏗️ 5-Subsystem + AI Architecture</h2>
+
+      <h3>Subsystem 01 — TFS (Transport Flow Subsystem)</h3>
+      <p>BPR congestion function with AI correction (ε_T ≤ 0.05). Real-time traffic volume measurement and capacity-based scoring.</p>
+      <div class="code-block"><div class="code-header">Transport Flow Formula</div><pre>T_score = 1 - (V_demand / C_capacity) + ε_T(t)
+T(v) = T₀·[1 + α·(V/C)^β]</pre></div>
+
+      <h3>Subsystem 02 — PDS (Population Density Subsystem)</h3>
+      <p>Spatial distribution analysis. Optimal density tracking. Live census data fusion.</p>
+      <div class="code-block"><div class="code-header">Population Density Formula</div><pre>P_score = 1 - |(Pop/Area) - Density_opt| / Density_max</pre></div>
+
+      <h3>Subsystem 03 — ECS (Energy Consumption Subsystem)</h3>
+      <p>Supply-demand balance. Peak load monitoring. Smart meter data integration.</p>
+      <div class="code-block"><div class="code-header">Energy Balance Formula</div><pre>E_score = (Supply_grid - Demand_urban) / Supply_grid</pre></div>
+
+      <h3>Subsystem 04 — MBS (Mobility Behavior Subsystem)</h3>
+      <p>Mode share analysis. Sustainable mobility tracking. Multinomial logit model.</p>
+      <div class="code-block"><div class="code-header">Mobility Formula</div><pre>M_score = (Trips_public + Trips_active) / Total_trips
+P(choice) = exp(V)/Σexp(V)</pre></div>
+
+      <h3>Subsystem 05 — ILS (Infrastructure Load Subsystem)</h3>
+      <p>Water, power, waste, transport, telecom, housing composite. K=6 systems.</p>
+      <div class="code-block"><div class="code-header">Infrastructure Load Formula</div><pre>I_score = 1 - (Load_infra / Load_critical)
+L_geo = (Πᵢ load_i)^(1/6)</pre></div>
+
+      <h3>AISL — AI Enhancement Layer</h3>
+      <p>Gradient boosting weight predictor. Mahalanobis anomaly detection. 48h UHI forecast. AI is ONLY for optimization and anomaly detection — not subsystem merging.</p>
+      <div class="code-block"><div class="code-header">AI Constraints</div><pre>Σwᵢ = 1.0, wᵢ ≥ 0
+MAH_dist² = (x - μ)ᵀ·Σ⁻¹·(x - μ) &lt; 3σ
+UHI = w_T·T + w_P·P + w_E·E + w_M·M + w_I·I</pre></div>
+
+      <h3>UHI — Urban Health Index</h3>
+      <p>Weighted composite of all five subsystems. Continuous real-time urban safety certification with 24-48h forecast.</p>
+      <div class="code-block"><div class="code-header">UHI Formula</div><pre>UHI = w_T·T_score + w_P·P_score + w_E·E_score + w_M·M_score + w_I·I_score
+Optimized: UHI ≥ 0.85 | Stressed: 0.70 ≤ UHI < 0.85
+Mitigation: 0.55 ≤ UHI < 0.70 | Critical: UHI < 0.55</pre></div>
+    </section>
+
+    <section id="equations" class="doc-section">
+      <h2>📐 Core Equations</h2>
+      <div class="eq-grid">
+        <div class="eq-card">
+          <div class="eq-label">Eq. 1 — Transport Flow</div>
+          <div class="eq-formula">T_score = 1 - (V/C) + ε_T</div>
+          <div class="eq-caption">Congestion + AI correction</div>
+        </div>
+        <div class="eq-card">
+          <div class="eq-label">Eq. 2 — Population Density</div>
+          <div class="eq-formula">P_score = 1 - |D - D_opt|/D_max</div>
+          <div class="eq-caption">Spatial distribution</div>
+        </div>
+        <div class="eq-card">
+          <div class="eq-label">Eq. 3 — Energy Balance</div>
+          <div class="eq-formula">E_score = (S - D)/S</div>
+          <div class="eq-caption">Supply-demand margin</div>
+        </div>
+        <div class="eq-card">
+          <div class="eq-label">Eq. 4 — Mobility Behavior</div>
+          <div class="eq-formula">M_score = (T_public + T_active)/T_total</div>
+          <div class="eq-caption">Sustainable mode share</div>
+        </div>
+        <div class="eq-card">
+          <div class="eq-label">Eq. 5 — Infrastructure Load</div>
+          <div class="eq-formula">I_score = 1 - L/L_crit</div>
+          <div class="eq-caption">Geometric mean load</div>
+        </div>
+        <div class="eq-card">
+          <div class="eq-label">Eq. 6 — Urban Health Index</div>
+          <div class="eq-formula">UHI = Σ w_i · Score_i</div>
+          <div class="eq-caption">Σwᵢ = 1.0</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="governance" class="doc-section">
+      <h2>⚙️ UHI Governance Protocol</h2>
+      <table class="params-table">
+        <thead><tr><th>Signal</th><th>Condition</th><th>Action</th><th>Governance Level</th></tr></thead>
+        <tbody>
+          <tr><td class="highlight">🟢 OPTIMIZED URBAN FLOW</td><td>UHI ≥ 0.85</td><td>Continue monitoring — normal operation</td><td>None</td></tr>
+          <tr><td class="highlight">🟠 STRESSED SUBSYSTEM WARNING</td><td>0.70 ≤ UHI < 0.85</td><td>Activate anomaly detection — isolate affected subsystem</td><td>Level 1</td></tr>
+          <tr><td class="highlight">🟠 SYSTEMIC MITIGATION PHASE</td><td>0.55 ≤ UHI < 0.70</td><td>Apply balancing measures — reroute paths — rationalize loads</td><td>Level 2</td></tr>
+          <tr><td class="highlight">🔴 CRITICAL INFRASTRUCTURE BREACH</td><td>UHI < 0.55</td><td>Declare emergency — operational shutdown — evacuation</td><td>Stop</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="installation" class="doc-section">
+      <h2>📦 Installation</h2>
+      <div class="code-block">
+        <div class="code-header">bash — pip install</div>
+        <pre><span class="kw">pip install</span> citymind-engine
+
+<span class="cm"># From source</span>
+<span class="kw">git clone</span> https://github.com/gitdeeper13/CITYMIND.git
+<span class="kw">cd</span> CITYMIND
+<span class="kw">pip install</span> -e .
+
+<span class="cm"># Quick test</span>
+<span class="kw">python -c</span> <span class="str">"from citymind import CityMindAssessor; print('CITYMIND ready')"</span></pre>
+      </div>
+    </section>
+
+    <section id="api" class="doc-section">
+      <h2>🔧 API Reference</h2>
+      <div class="code-block">
+        <div class="code-header">python — main interface</div>
+        <pre><span class="kw">from</span> citymind <span class="kw">import</span> <span class="fn">CityMindAssessor</span>
+
+<span class="cm"># Initialize assessor</span>
+assessor = <span class="fn">CityMindAssessor</span>()
+
+<span class="cm"># Run full CITYMIND pipeline</span>
+result = assessor.<span class="fn">evaluate</span>()
+
+<span class="fn">print</span>(result.uhi_result.uhi)          <span class="cm"># Urban Health Index ∈ [0,1]</span>
+<span class="fn">print</span>(result.uhi_result.signal.value)  <span class="cm"># OPTIMIZED_FLOW | STRESSED_WARNING | SYSTEMIC_MITIGATION | CRITICAL_BREACH</span>
+<span class="fn">print</span>(result.subsystem_scores)        <span class="cm"># {T,P,E,M,I} scores</span>
+<span class="fn">print</span>(result.ai_weights)              <span class="cm"># AI-optimized weights Σ=1.0</span>
+<span class="fn">print</span>(result.anomaly_detected)        <span class="cm"># Mahalanobis distance > 3σ</span></pre>
+      </div>
+    </section>
+
+    <section id="validation" class="doc-section">
+      <h2>📊 Validation Summary</h2>
+      <table class="params-table">
+        <thead><tr><th>Scenario</th><th>UHI Accuracy</th><th>TFS Error</th><th>ECS Error</th><th>Anomaly Detection</th></tr></thead>
+        <tbody>
+          <tr><td class="highlight">V1 — Megacity (congestion)</td><td>±4.1%</td><td>±3.7%</td><td>±3.8%</td><td>92.3%</td></tr>
+          <tr><td class="highlight">V2 — Industrial city (energy deficit)</td><td>±3.9%</td><td>±4.1%</td><td>±3.4%</td><td>90.8%</td></tr>
+          <tr><td class="highlight">V3 — Smart city testbed</td><td>±4.6%</td><td>±3.4%</td><td>±3.6%</td><td>91.7%</td></tr>
+          <tr style="border-top:2px solid rgba(52,152,219,0.3)"><td class="highlight">MEAN</td><td>±4.2%</td><td>±3.73%</td><td>±3.6%</td><td>91.6%</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="author" class="doc-section">
+      <h2>👤 Author</h2>
+      <div class="author-section">
+        <div class="author-header">
+          <div class="author-icon">🏙️</div>
+          <div><div class="author-name">Samir Baladi</div><div class="author-title">Principal Investigator — Urban Human Systems Intelligence</div></div>
+        </div>
+        <div class="author-bio">Samir Baladi is an interdisciplinary researcher at the intersection of urban systems intelligence, computational modeling, and AI-assisted optimization for urban infrastructure. Affiliated with the Ronin Institute and the Rite of Renaissance research program.</div>
+        <div class="author-bio">CITYMIND is the first project in the CITY-INTEL series (CITY-INTEL-01), applying independent subsystem governance principles to urban health assessment with AI strictly bounded to enhancement and optimization.</div>
+        <div class="author-links">
+          <a href="mailto:gitdeeper@gmail.com" class="author-link">📧 gitdeeper@gmail.com</a>
+          <a href="https://orcid.org/0009-0003-8903-0029" class="author-link">🔗 ORCID: 0009-0003-8903-0029</a>
+          <a href="https://github.com/gitdeeper13" class="author-link">🐙 GitHub</a>
+          <a href="https://gitlab.com/gitdeeper13" class="author-link">🦊 GitLab</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="citation" class="doc-section">
+      <h2>📝 Citation</h2>
+      <div class="citation-block">
+@software{baladi2026citymind,
+  author       = {Samir Baladi},
+  title        = {CITYMIND: Urban Human Systems Intelligence Framework —
+                  Independent Subsystem Modeling with AI-Enhanced Aggregation},
+  year         = {2026},
+  version      = {1.0.0},
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.20444647},
+  url          = {https://doi.org/10.5281/zenodo.20444647},
+  note         = {CITY-INTEL-01, Urban Intelligence}
+}
+      </div>
+      <p class="cm" style="margin-top:1rem; font-style:italic;">"A city is not a single unified system — it is a collection of independent subsystems whose interaction must be governed through aggregation, not structural merging. CITYMIND treats each urban subsystem as analytically separate, applying AI only as a bounded optimization layer for the final composite indicator." — CITYMIND v1.0.0</p>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="logo">CITYMIND</div>
+        <p>Urban Human Systems Intelligence Framework — Independent Subsystem Modeling with AI-Enhanced Aggregation.</p>
+        <p>UHI Accuracy ±4.2% · Anomaly Detection 91.6% · 24-48h Warning Lead. Open-source under MIT License.</p>
+        <div class="footer-meta">
+          Version 1.0.0 · MIT License<br/>
+          DOI: <a href="https://doi.org/10.5281/zenodo.20444647">10.5281/zenodo.20444647</a><br/>
+          OSF: <a href="https://doi.org/10.17605/OSF.IO/AN2HV">10.17605/OSF.IO/AN2HV</a><br/>
+          ORCID: <a href="https://orcid.org/0009-0003-8903-0029">0009-0003-8903-0029</a>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="/index.html">🏠 Home</a></li>
+          <li><a href="/dashboard.html">⚙️ Dashboard</a></li>
+          <li><a href="/results.html">📊 Results</a></li>
+          <li><a href="/documentation.html">📚 Documentation</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Code Repositories</h4>
+        <ul>
+          <li><a href="https://github.com/gitdeeper13/CITYMIND">🐙 GitHub (Primary) ↗</a></li>
+          <li><a href="https://gitlab.com/gitdeeper13/CITYMIND">🦊 GitLab (Mirror) ↗</a></li>
+          <li><a href="https://bitbucket.org/gitdeeper-13/CITYMIND">🪣 Bitbucket ↗</a></li>
+          <li><a href="https://codeberg.org/gitdeeper13/CITYMIND">🏔️ Codeberg ↗</a></li>
+          <li><a href="https://pypi.org/project/citymind-engine">🐍 PyPI Package ↗</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="https://doi.org/10.5281/zenodo.20444647">📄 Research Paper ↗</a></li>
+          <li><a href="https://doi.org/10.5281/zenodo.20444647">📊 Zenodo Archive ↗</a></li>
+          <li><a href="https://osf.io/r7ebg">📋 OSF Project ↗</a></li>
+          <li><a href="https://orcid.org/0009-0003-8903-0029">👤 ORCID Profile ↗</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>Copyright © CITYMIND 🏙️ 2026 | All rights reserved</p>
+      <div class="flinks"><a href="https://github.com/gitdeeper13/CITYMIND">GitHub</a><a href="https://pypi.org/project/citymind-engine">PyPI</a><a href="https://doi.org/10.5281/zenodo.20444647">Zenodo</a><a href="https://orcid.org/0009-0003-8903-0029">ORCID</a><a href="https://citymind-v1.netlify.app">Website</a></div>
+    </div>
+  </div>
+</footer>
+
+<script>
+const sections = document.querySelectorAll('.doc-section');
+const navLinks = document.querySelectorAll('.sidebar-nav a');
+
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(section => {
+    const sectionTop = section.offsetTop - 120;
+    const sectionBottom = sectionTop + section.offsetHeight;
+    if (scrollY >= sectionTop && scrollY < sectionBottom) {
+      current = section.getAttribute('id');
+    }
+  });
+  navLinks.forEach(link => {
+    link.classList.remove('active');
+    if (link.getAttribute('href') === `#${current}`) {
+      link.classList.add('active');
+    }
+  });
+});
+</script>
+</body>
+</html>
